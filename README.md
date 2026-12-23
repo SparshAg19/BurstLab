@@ -2,9 +2,29 @@
 
 Does a host finish bursty requests faster if it slows down new container launches when startup times rise? BurstLab compares five policies in a shared discrete-event simulation. The primary measurement is **adaptive P95 minus validation-tuned fixed P95**, in seconds. Negative values favor adaptive.
 
-## Start on Windows
+## Quick start
 
-Run PowerShell from this folder with Python 3.11 or 3.12. The editable install reads the same pinned dependencies as requirements.txt. Keep this folder as the working directory for the config paths.
+The default synthetic experiment works without a Huawei download or Docker. From a terminal with Python 3.11 or newer and Git installed, run
+
+~~~sh
+git clone https://github.com/SparshAg19/BurstLab.git
+cd BurstLab
+python -m venv .venv
+~~~
+
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on Linux or macOS. Then run
+
+~~~sh
+python -m pip install -e .
+python -m pytest -q
+python -m scripts.run_experiment --condition bursty --timing original
+~~~
+
+Open `results/comparison/bursty/original/` for the CSV tables and three PNG plots. This directory is generated locally.
+
+## Windows without environment activation
+
+Run PowerShell from this folder with Python 3.11 or newer. The commands below use Python 3.12. The editable install reads the same pinned dependencies as requirements.txt. Keep this folder as the working directory for the config paths.
 
 ~~~powershell
 py -3.12 -m venv .venv
@@ -20,8 +40,6 @@ python -m unittest discover -s tests
 python -m scripts.run_experiment --condition all --no-plots
 python -m scripts.run_ablation --condition bursty --baselines fixed --no-plots
 ~~~
-
-The project was built in a workspace where Windows denied writes to .git. Its local Git metadata lives in **.history**. Use `git --git-dir=.history log --oneline` and `git --git-dir=.history status`. For a standard checkout outside this restricted workspace, clone the included history bundle into a new directory with `git clone results/BurstLab.bundle BurstLab-checkout`. Generated data and reports stay in the original folder.
 
 ## Huawei Region 5, Day 30
 
@@ -89,4 +107,4 @@ The paired bootstrap draws occupied 10-second time blocks with replacement, shar
 
 On the uncalibrated synthetic bursty/original fixture, five seeds gave adaptive P95 **1.689 s** versus **1.417 s** for fixed K = 4. The difference was **+0.271 s**, with a 95% interval of **+0.190 to +0.350 s**. Fixed performed better in this scenario. Do not present this as Huawei or Docker evidence.
 
-The local run used Python 3.12, NumPy, pandas and the offline event queue. All 17 unittest cases passed. The six comparison folders include one-off overview.svg previews from their CSVs. The normal report command generates PNG plots with Matplotlib. A subsequent Python 3.14 installation passed all 17 tests with SimPy and pytest. The mixed R5 directory yielded 3,402,136 cleaned requests with 24,067 matching cold-start request IDs. Docker calibration is still pending.
+The original synthetic run used Python 3.12 and the offline event queue. A Windows run using Python 3.14 and SimPy passed 18 tests and generated the three PNG plots. The mixed R5 directory yielded 3,402,136 cleaned requests including 24,067 matching cold-start request IDs. One local Docker run measured 150 launches across 40 batches. The mean absolute percentage error for the maximum launch time per batch was 4.95% over 20 held-out batches. These numbers describe one machine. Run the probe locally to produce your own calibration.
