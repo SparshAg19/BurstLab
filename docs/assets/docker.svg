@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 338" width="1080" height="338" font-family="Arial, Helvetica, sans-serif"><rect width="1080" height="338" rx="20" fill="#0b192b"/>
+<text x="42" y="51" font-size="29" fill="#f4f8ff" font-weight="700" text-anchor="start">How long did the last container take?</text>
+<text x="42" y="86" font-size="19" fill="#a7bed1" font-weight="400" text-anchor="start">Docker   /   Five calibration batches per level   /   Median of batch maxima</text>
+<text x="46" y="145" font-size="21" fill="#a7bed1" font-weight="400" text-anchor="start">1 launch</text>
+<text x="46" y="200" font-size="34" fill="#f4f8ff" font-weight="700" text-anchor="start">779 ms</text>
+<rect x="46" y="227" width="216" height="12" rx="3" fill="#293e55"/>
+<rect x="46" y="227" width="93.47786400234327" height="12" rx="3" fill="#58e4bd"/>
+<text x="46" y="284" font-size="21" fill="#58e4bd" font-weight="700" text-anchor="start">1.00× isolated</text>
+<text x="300" y="145" font-size="21" fill="#a7bed1" font-weight="400" text-anchor="start">2 launches</text>
+<text x="300" y="200" font-size="34" fill="#f4f8ff" font-weight="700" text-anchor="start">908 ms</text>
+<rect x="300" y="227" width="216" height="12" rx="3" fill="#293e55"/>
+<rect x="300" y="227" width="108.90479999827221" height="12" rx="3" fill="#58e4bd"/>
+<text x="300" y="284" font-size="21" fill="#58e4bd" font-weight="700" text-anchor="start">1.17× isolated</text>
+<text x="554" y="145" font-size="21" fill="#a7bed1" font-weight="400" text-anchor="start">4 launches</text>
+<text x="554" y="200" font-size="34" fill="#f4f8ff" font-weight="700" text-anchor="start">1,113 ms</text>
+<rect x="554" y="227" width="216" height="12" rx="3" fill="#293e55"/>
+<rect x="554" y="227" width="133.5427559958771" height="12" rx="3" fill="#58e4bd"/>
+<text x="554" y="284" font-size="21" fill="#58e4bd" font-weight="700" text-anchor="start">1.43× isolated</text>
+<text x="808" y="145" font-size="21" fill="#a7bed1" font-weight="400" text-anchor="start">8 launches</text>
+<text x="808" y="200" font-size="34" fill="#f4f8ff" font-weight="700" text-anchor="start">1,667 ms</text>
+<rect x="808" y="227" width="216" height="12" rx="3" fill="#293e55"/>
+<rect x="808" y="227" width="199.9945079977624" height="12" rx="3" fill="#ffb86b"/>
+<text x="808" y="284" font-size="21" fill="#ffb86b" font-weight="700" text-anchor="start">2.14× isolated</text>
+</svg>

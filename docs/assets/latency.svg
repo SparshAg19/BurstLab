@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 420" width="1080" height="420" font-family="Arial, Helvetica, sans-serif"><rect width="1080" height="420" rx="20" fill="#0b192b"/>
+<text x="42" y="50" font-size="30" fill="#f4f8ff" font-weight="700" text-anchor="start">Response time at the 95th percentile</text>
+<text x="42" y="84" font-size="19" fill="#a7bed1" font-weight="400" text-anchor="start">Huawei R5   /   120-second replay   /   Original arrivals   /   Five paired seeds</text>
+<text x="42" y="132" font-size="16" fill="#a7bed1" font-weight="700" text-anchor="start">POLICY</text>
+<text x="223" y="132" font-size="16" fill="#a7bed1" font-weight="700" text-anchor="start">MEAN P95    /    LOWER IS BETTER</text>
+<text x="1030" y="132" font-size="16" fill="#a7bed1" font-weight="700" text-anchor="end">FAILURES</text>
+<text x="42" y="176" font-size="21" fill="#83aaff" font-weight="700" text-anchor="start">Fixed K = 4</text>
+<rect x="223" y="159" width="255.1738001944168" height="20" rx="5" fill="#83aaff"/>
+<text x="494.1738001944168" y="176" font-size="20" fill="#f4f8ff" font-weight="700" text-anchor="start">521 ms</text>
+<text x="1030" y="176" font-size="20" fill="#f4f8ff" font-weight="400" text-anchor="end">0.60%</text>
+<text x="42" y="228" font-size="21" fill="#58e4bd" font-weight="700" text-anchor="start">Adaptive</text>
+<rect x="223" y="211" width="334.1792909272351" height="20" rx="5" fill="#58e4bd"/>
+<text x="573.1792909272351" y="228" font-size="20" fill="#f4f8ff" font-weight="700" text-anchor="start">682 ms</text>
+<text x="1030" y="228" font-size="20" fill="#f4f8ff" font-weight="400" text-anchor="end">1.95%</text>
+<text x="42" y="280" font-size="21" fill="#8da4bd" font-weight="700" text-anchor="start">Ilúvatar</text>
+<rect x="223" y="263" width="395.450594285309" height="20" rx="5" fill="#8da4bd"/>
+<text x="634.4505942853091" y="280" font-size="20" fill="#f4f8ff" font-weight="700" text-anchor="start">807 ms</text>
+<text x="1030" y="280" font-size="20" fill="#f4f8ff" font-weight="400" text-anchor="end">2.78%</text>
+<text x="42" y="332" font-size="21" fill="#8da4bd" font-weight="700" text-anchor="start">CIDRE</text>
+<rect x="223" y="315" width="428.573064089094" height="20" rx="5" fill="#8da4bd"/>
+<text x="667.573064089094" y="332" font-size="20" fill="#f4f8ff" font-weight="700" text-anchor="start">875 ms</text>
+<text x="1030" y="332" font-size="20" fill="#f4f8ff" font-weight="400" text-anchor="end">1.06%</text>
+<text x="42" y="384" font-size="21" fill="#8da4bd" font-weight="700" text-anchor="start">Knative KPA</text>
+<rect x="223" y="367" width="549.7939923644491" height="20" rx="5" fill="#8da4bd"/>
+<text x="788.7939923644491" y="384" font-size="20" fill="#f4f8ff" font-weight="700" text-anchor="start">1,122 ms</text>
+<text x="1030" y="384" font-size="20" fill="#f4f8ff" font-weight="400" text-anchor="end">3.41%</text>
+</svg>
