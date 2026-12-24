@@ -1,87 +1,127 @@
-# BurstLab
+<p align="center">
+  <a href="docs/evidence/wide/image1/curve.csv"><img src="docs/assets/study-banner.svg" width="100%" alt="BurstLab — Adaptive limits on concurrent cold starts. Fitted startup slowdown reaches 4.47× at 32 simultaneous starts on Python 3.12 Alpine."></a>
+</p>
 
-**Adaptive limits on concurrent cold starts in bursty serverless workloads**
+<p align="center">
+  <a href="docs/Full-submission.md"><strong>Read the paper</strong></a> &nbsp; · &nbsp;
+  <a href="docs/Full-submission.pdf">PDF</a> &nbsp; · &nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="docs/evidence/wide/Tables.md">Results</a> &nbsp; · &nbsp;
+  <a href="docs/Reproduction.md">Reproduce the study</a>
+</p>
 
-BurstLab tests whether a shared limit on containers in setup reduces end-to-end P95 versus a validation-tuned fixed cap. It uses SimPy and Region 5, Day 30 of the Huawei Public Cloud Trace 2025.
+## How many containers should start at once?
 
-[Full submission](docs/Full-submission.md) · [Reproduction and feedback checklist](docs/Verification.md)
+When traffic spikes, starting more containers can clear the queue faster. But each startup competes for the same CPU and memory. On our Docker host, starting 32 Alpine containers together took **4.47× as long per container** as starting one in isolation, according to the fitted curve.
 
-**Status, 24 December 2026.** The pilot and wider measurements are separate. Use the wide campaign evidence for the revised comparison. All policies are research adaptations. No public cloud deployment is involved.
+**BurstLab** uses SimPy to replay serverless requests on a single host. It tests whether adjusting the startup limit as contention changes can reduce the latency experienced by the slowest requests.
 
-## Setup
+| Workload | Docker calibration | Test design | Comparison |
+| :--- | :--- | :--- | :--- |
+| Huawei 2025 · Region 5 · Day 30 | 3 images · 3,240 launches | 8 one-minute windows · 10 paired seeds | 6 policies · 4 load profiles · 2 arrival patterns |
 
-From the repository root in PowerShell or a terminal, use Python 3.11+ with a compatible wheel set. The tested Windows installation used Python 3.14. In PowerShell, substitute `py` for `python` when needed.
+## What we found
 
-```powershell
+> **The adaptive limit and the tuned fixed limit had nearly identical P95 latency.**
+> With recorded arrivals, the adaptive policy reduced mean window P95 by 5.12 ms. The 95% paired block-bootstrap interval ranged from −47.52 to +32.14 ms, so the experiment did not establish a latency improvement.
+
+The table shows the original workload with the Alpine calibration. Each policy received the same tuning budget on the validation split. The named systems are single-host adaptations of selected scheduling rules.
+
+| Policy | P95 ↓ | P99 ↓ | Successes/s ↑ | Failure rate ↓ |
+| :--- | ---: | ---: | ---: | ---: |
+| **BurstLab AIMD** | **2.842 s** | **4.78 s** | **15.59** | **3.48%** |
+| Tuned fixed limit · K = 4 | 2.847 s | 4.79 s | 15.60 | 3.44% |
+| CIDRE | 2.170 s | 3.81 s | 16.06 | 2.54% |
+| Ilúvatar | 2.778 s | 4.49 s | 14.52 | 5.77% |
+| Knative Pod Autoscaler | 2.978 s | 5.00 s | 14.38 | 6.39% |
+| Tuned launch rate | 2.633 s | 4.61 s | 15.27 | 3.86% |
+
+The CIDRE adaptation had the lowest mean P95 in this comparison. None of the eight test minutes crossed the burst threshold set on the development split, so the study also examines amplified bursts separately.
+
+<details>
+<summary><strong>Explore the timing and load experiments</strong></summary>
+
+![Paired P95 differences for adaptive versus fixed limits across four load profiles with recorded and uniformly spaced arrivals](docs/evidence/wide/effects.png)
+
+Negative differences favor AIMD. The primary comparison uses the original request timestamps and normal load. The other seven scenarios are exploratory.
+
+The primary two-sided Wilcoxon signed-rank test uses one paired mean difference per window and gives **p = 1.00**. The study uses 10,000 paired bootstrap draws and checks sensitivity to shorter time blocks.
+
+[Paired effects](docs/evidence/wide/inference.csv) · [Block lengths](docs/evidence/wide/blocks.csv) · [Individual runs](docs/evidence/wide/image1/normal/original/metrics.csv)
+
+</details>
+
+## Quick start
+
+You can **verify the archived experiment without Docker or the raw Huawei trace**. Use Python 3.11 or newer and Git.
+
+```bash
+git clone https://github.com/SparshAg19/BurstLab.git
+cd BurstLab
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+```
+
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS and Linux. On Windows, use `py` in place of `python` before activation if needed.
+
+```bash
 python -m pip install -e .
 python -m pytest -q
+python -m scripts.verify_campaign docs/evidence/wide
 ```
 
-For a small synthetic smoke test only, run `python -m scripts.run_experiment --condition normal --timing original --no-plots --iterations 100`. This older CLI tunes fixed and adaptive only. It permits an offline heap queue. Use the study runner below for the balanced experiment. The plotting and synthetic ablation helpers remain available in scripts.
+A successful archive check prints the following line.
 
-## Reproduce the four-level pilot sensitivity checks
-
-Download both Region 5 request and cold-start archives from the [official release](https://github.com/sir-lab/data-release/blob/main/README_data_release_2025.md). Keep part-*.csv and day_30.csv under data/raw/R5. The local release is already present on the development machine. The data are [CC BY 4.0](https://github.com/sir-lab/data-release). Credit Joosen et al., EuroSys 2025, and the SIR lab / Huawei YuanRong collaboration. See the manuscript for transformations.
-
-```powershell
-python -m scripts.prepare_study
-python -m scripts.study --calibration docs/evidence/pilot.json --out results/reproduction --ablate
-python -m scripts.analyze_study results/reproduction
-python -m scripts.block_sensitivity results/reproduction
-python -m scripts.study --calibration docs/evidence/pilot.json --out results/flat_check --conditions normal --timings original --flat
-python -m scripts.study --calibration docs/evidence/pilot.json --out results/small_check --conditions normal --timings original --cores 4
-python -m scripts.analyze_study results/flat_check
-python -m scripts.analyze_study results/small_check
+```text
+Checked 3,240 calibration launches, 18 trace checks and 9,600 policy test rows.
 ```
 
-Skip preparation if data/cache/study/manifest.json already exists and matches docs/evidence/manifest.json. Use a fresh output folder for each run. The preparer and runner refuse to overwrite a prior campaign. A different preparation folder can be supplied with --out and then --folder. Lower --workers on smaller machines. Preparation reads the full release into memory.
+Want to run the simulator? Try a small synthetic workload first. This demo tunes only the adaptive and fixed limits.
 
-## Wider Docker experiment
-
-Use a local Linux-container engine with room for 32 concurrent starts and the three Python images. Stop competing workloads. The campaign pulls the images and runs thousands of short-lived containers with networking disabled. It does not change Docker settings. Run from a terminal with Docker access.
-
-```powershell
-python -m scripts.docker_study
-python -m scripts.finish_validation
+```bash
+python -m scripts.run_experiment --condition normal --timing original --no-plots --iterations 100
 ```
 
-The first command uses the frozen development samples and saves per-image model fits, held-out errors and cold-path checks. The second runs all eight conditions for Alpine, plus recorded normal traffic for the two other images. It produces results/docker_wide/model_comparison.csv and effects.csv. A second launch shows status. Use --status to check progress, or --resume only after the initial process has exited and three minutes have passed without writes. For a rerun pass a fresh --out to docker_study and the same --root to finish_validation. Do not substitute mocked test output for observations.
+## How the controller works
 
-## Verify the archived study
+The host shares one limit **K** across functions. It counts containers still starting up. Warm requests bypass this limit, and lowering it leaves starts already in progress alone.
 
-Run `py -m scripts.verify_campaign docs/evidence/wide` from the extracted project root after installing the dependencies. This checks calibration, validation scores, paired runs and metric consistency without Docker or the raw traces. On the original machine use `py -m scripts.verify_campaign results/final` to check the local campaign as well.
+After each startup, the controller divides the median recent startup time for that image by its median isolated startup time. It applies **additive increase, multiplicative decrease (AIMD)** once it has enough observations.
 
-## Read the outputs
+| Signal | Decision |
+| :--- | :--- |
+| Slowdown stays above the upper threshold | Halve K, rounding down to a minimum of 1. |
+| Slowdown falls below the lower threshold and requests are waiting | Add one slot, up to host capacity. |
+| Otherwise | Keep the current limit. |
 
-- manifest.json contains split sizes, window selection, timestamps and load labels.
-- settings.json records the engine, seeds, calibration, tuning grid and selected settings. validation.csv contains every validation score.
-- metrics.csv has one row per policy, seed and minute. Paired NPZ files hold arrival timestamps and adaptive/fixed latencies in seconds.
-- by_window.csv and summary.csv contain means and sample standard deviations. Empty warm percentiles indicate no successful warm request.
-- inference.csv contains paired effects, intervals, exact Wilcoxon results and guardrails. blocks.csv tests alternate block lengths.
-- The current analysis is in results/final/image1/study. The initial results/docker_wide measurements were copied into results/final for the rerun with the validation tie correction. Ignore incomplete study subfolders under results/docker_wide. The earlier results/study* and results/revised* folders are development outputs, including interrupted runs. results/huawei_calibrated_120s, huawei_check, comparison, demo, ablation and the legacy bundle predate the revision. Their inputs and methods differ. Do not pool these results.
+[Controller](burstlab/algorithms/adaptive.py) · [Scheduler](burstlab/simulation/scheduler.py) · [Baseline policies](burstlab/algorithms) · [Statistical analysis](burstlab/stats/study.py)
 
-## Source map
+## Reproduce the study
 
-The study entry point is scripts/study.py. Admission and warm reuse are in burstlab/simulation/scheduler.py. Policies live under burstlab/algorithms. The trace identity and split are under burstlab/data. Metrics are under burstlab/metrics, with paired inference in burstlab/stats/study.py. The older paired_ci helper remains for the synthetic demonstration.
+| Goal | Start here |
+| :--- | :--- |
+| Replay real arrivals using the saved curves | [Prepare the trace and run SimPy](docs/Reproduction.md#prepare-the-trace) |
+| Measure startup contention on your own machine | [Run the Docker experiment](docs/Reproduction.md#measure-new-docker-curves) |
+| Inspect how closely the simulator matched Docker | [Prediction errors by image](docs/evidence/wide/model_comparison.csv) |
+| Check the chronological split and sampled minutes | [Window manifest](docs/evidence/wide/manifest.json) |
+| Inspect tuning choices and ablations | [Validation scores](docs/evidence/wide/image1/normal/original/validation.csv) · [Selected settings](docs/evidence/wide/image1/normal/original/settings.json) |
 
-The repository excludes raw traces, caches and large outputs. The compact evidence folder accompanies the manuscript. Use the full trace release to reproduce the analysis.
+<details>
+<summary><strong>Docker already running? Check progress or recover an interrupted run</strong></summary>
 
-## Rebuild the main comparison without a new Docker measurement
-
-From the project root, first prepare the windows as described above. The compact evidence includes fitted curves, so this step needs no Docker engine. Each output directory must be new.
-
-```powershell
-python -m scripts.study --calibration docs/evidence/wide/image1/calibration.json --out results/alpine_replay --freeze --ablate
-python -m scripts.analyze_study results/alpine_replay
-python -m scripts.block_sensitivity results/alpine_replay
-python -m scripts.study --calibration docs/evidence/wide/image0/calibration.json --out results/slim_replay --conditions normal --timings original
-python -m scripts.study --calibration docs/evidence/wide/image2/calibration.json --out results/standard_replay --conditions normal --timings original
-python -m scripts.analyze_study results/slim_replay
-python -m scripts.analyze_study results/standard_replay
+```bash
+python -m scripts.docker_study --status
 ```
 
-For the resource and flat-cost sensitivity checks, use the Alpine calibration with --conditions normal --timings original and either --cores 4 or --flat. Run scripts.analyze_study for each output. The --freeze option carries the settings selected on normal/original validation through the other scenarios. Their validation.csv files are copies of that search.
+A second launch preserves the existing folder. If the original process has exited early and the last write was at least three minutes ago, use `python -m scripts.docker_study --resume` on the same machine. Use a fresh output directory for a new campaign.
 
-To export a fresh campaign after finish_validation, use scripts.evidence with --destination pointing to a new evidence directory. The bundled scripts.figures and scripts.render_report target the report paths directly. The report is authored in Markdown. The renderer requires ReportLab and the Windows Calibri fonts. Audit any updated figures and text together before release.
+</details>
+
+## Data and attribution
+
+The [Huawei Public Cloud Trace 2025](https://github.com/sir-lab/data-release/blob/main/README_data_release_2025.md) comes from the SIR Lab and Huawei YuanRong collaboration. The [dataset licence](https://github.com/sir-lab/data-release) is CC BY 4.0. BurstLab preserves recorded timestamps for the primary comparison and uses a chronological 50% development, 16% validation and 34% test split. The repository includes compact results and fitted curves. Download the raw traces separately for replay.
+
+**Dataset paper** · Joosen et al., [*Serverless Cold Starts and Where to Find Them*](https://doi.org/10.48550/arXiv.2410.06145), EuroSys 2025.
+
+---
+
+<p align="center"><strong>BurstLab</strong> &nbsp; · &nbsp; Sparsh Agarwal &amp; Raunak &nbsp; · &nbsp; Cloud and distributed systems</p>

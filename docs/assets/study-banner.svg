@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">BurstLab | Serverless scheduling</title>
+<desc id="desc">The fitted startup slowdown of Python 3.12 Alpine rises from one at an isolated start to 4.47 times at 32 simultaneous starts.</desc>
+<defs>
+<linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#101c34"/><stop offset="1" stop-color="#07383e"/></linearGradient>
+<linearGradient id="fill" x2="0" y2="1"><stop stop-color="#54edcd" stop-opacity=".32"/><stop offset="1" stop-color="#54edcd" stop-opacity=".02"/></linearGradient>
+</defs>
+<rect width="1200" height="320" rx="18" fill="url(#bg)"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f6fafb">
+<path d="M52 63h10l6-16 9 30 7-20 4 6h11" stroke="#60f3ce" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<text x="115" y="68" font-size="17" font-weight="700" letter-spacing="2.8" fill="#60f3ce">SERVERLESS SYSTEMS</text>
+<text x="47" y="168" font-size="94" font-weight="700" letter-spacing="-4">Burst<tspan fill="#60f3ce">Lab</tspan></text>
+<g font-size="28" fill="#d3e6f1"><text x="53" y="221">Adaptive limits on concurrent</text><text x="53" y="258">cold starts</text></g>
+<path d="M534 43V277" stroke="#9ed7de" stroke-opacity=".22"/>
+<text x="585" y="55" font-size="17" font-weight="700" letter-spacing="1.4">STARTUP SLOWDOWN</text>
+<text x="1145" y="55" text-anchor="end" font-size="17" fill="#bbd7e4">Python 3.12 Alpine</text>
+<g font-size="16" fill="#bbd7e4" text-anchor="middle">
+<path d="M625 233h465" stroke="#b1daed" opacity=".18"/><text x="595" y="239">1×</text>
+<path d="M625 188h465" stroke="#b1daed" opacity=".18"/><text x="595" y="194">2×</text>
+<path d="M625 143h465" stroke="#b1daed" opacity=".18"/><text x="595" y="149">3×</text>
+<path d="M625 98h465" stroke="#b1daed" opacity=".18"/><text x="595" y="104">4×</text>
+<text x="625" y="258">1</text>
+<text x="730" y="258">8</text>
+<text x="850" y="258">16</text>
+<text x="970" y="258">24</text>
+<text x="1090" y="258">32</text>
+<text x="858" y="288" font-size="18">Concurrent starts</text>
+</g>
+<polygon points="625,233 640,227 655,227 670,223 700,211 730,204 790,182 850,145 970,124 1090,77 1090,233" fill="url(#fill)"/>
+<polyline points="625,233 640,227 655,227 670,223 700,211 730,204 790,182 850,145 970,124 1090,77" stroke="#60f3ce" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<circle cx="625" cy="233" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<circle cx="640" cy="227" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<circle cx="655" cy="227" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<circle cx="670" cy="223" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<circle cx="700" cy="211" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<circle cx="730" cy="204" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<circle cx="790" cy="182" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<circle cx="850" cy="145" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<circle cx="970" cy="124" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<circle cx="1090" cy="77" r="5" fill="#60f3ce" stroke="#0b303c" stroke-width="2"/>
+<text x="1100" y="88" fill="#60f3ce" font-size="18" font-weight="700">4.47×</text>
+</g></svg>
