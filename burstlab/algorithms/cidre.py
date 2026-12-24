@@ -7,7 +7,8 @@ from . import SchedulingPolicy
 class CIDRE(SchedulingPolicy):
     """Race a warm slot against provisioning until excess idle time signals waste."""
 
-    def __init__(self, capacity):
+    def __init__(self, capacity, idle_ratio=1):
+        self.idle_ratio = idle_ratio
         super().__init__(capacity)
         self.runtime = defaultdict(lambda: deque(maxlen=100))
         self.starts = defaultdict(lambda: deque(maxlen=100))
@@ -21,7 +22,7 @@ class CIDRE(SchedulingPolicy):
         self.runtime[image].append(runtime)
         if idle is not None:
             self.wait[image] = delay
-            if idle > median(self.runtime[image]):
+            if idle > self.idle_ratio * median(self.runtime[image]):
                 self.disabled.add(image)
 
     def decide(self, image, available, isolated, busy):

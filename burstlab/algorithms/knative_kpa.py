@@ -7,7 +7,9 @@ from . import SchedulingPolicy
 class KPA(SchedulingPolicy):
     """Estimate desired replicas from stable and panic windows for one shared pool."""
 
-    def __init__(self):
+    def __init__(self, target=1):
+        self.target = target
+        self.active_limit = True
         super().__init__(1)
         self.windows = {60: deque(), 6: deque()}
         self.panic_until = -1
@@ -31,6 +33,7 @@ class KPA(SchedulingPolicy):
         return (area - before) / window
 
     def update(self, now, demand, busy, capacity):
+        demand /= self.target
         stable = ceil(self.average(now, 60, demand))
         panic = ceil(self.average(now, 6, demand))
         if panic >= 2 * max(1, busy):

@@ -1,11 +1,11 @@
 {
   "cores": 8, "memory_mb": 2048, "container_mb": 128,
-  "idle": 2, "timeout": 3, "penalty": 5,
+  "slo": 1.0, "idle": 2, "timeout": 3, "penalty": 5,
   "isolated": {"default": 0.18},
   "slowdown": [1, 1.18, 1.8, 4.5],
   "initial_k": 4, "window": 5, "sustain": 2,
   "thresholds": [[1.1, 1.4], [1.2, 1.8], [1.4, 2.2]],
   "fixed": [1, 2, 4, 6, 8],
-  "seeds": [17, 29, 41, 53, 67],
+  "seeds": [17, 29, 41, 53, 67, 79, 89, 101, 113, 127],
   "block_seconds": 10, "iterations": 10000
 }

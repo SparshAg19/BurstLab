@@ -1,0 +1,109 @@
+{
+  "source": "data\\raw\\R5",
+  "split_sizes": [
+    1678509,
+    538329,
+    1144431
+  ],
+  "boundaries": [
+    2592000.021,
+    2609640.021,
+    2618100.037
+  ],
+  "functions": 504,
+  "cold_matches": 23322,
+  "development_peak_p95": 320.0,
+  "windows": [
+    {
+      "name": "dev0",
+      "start": 2596860,
+      "requests": 9590,
+      "peak": 337,
+      "burst": true
+    },
+    {
+      "name": "dev1",
+      "start": 2600940,
+      "requests": 7097,
+      "peak": 227,
+      "burst": false
+    },
+    {
+      "name": "dev2",
+      "start": 2606640,
+      "requests": 2692,
+      "peak": 90,
+      "burst": false
+    },
+    {
+      "name": "val0",
+      "start": 2611800,
+      "requests": 1978,
+      "peak": 86,
+      "burst": false
+    },
+    {
+      "name": "val1",
+      "start": 2615940,
+      "requests": 4595,
+      "peak": 157,
+      "burst": false
+    },
+    {
+      "name": "test0",
+      "start": 2621760,
+      "requests": 3831,
+      "peak": 134,
+      "burst": false
+    },
+    {
+      "name": "test1",
+      "start": 2628960,
+      "requests": 1608,
+      "peak": 54,
+      "burst": false
+    },
+    {
+      "name": "test2",
+      "start": 2636160,
+      "requests": 1100,
+      "peak": 49,
+      "burst": false
+    },
+    {
+      "name": "test3",
+      "start": 2643360,
+      "requests": 344,
+      "peak": 26,
+      "burst": false
+    },
+    {
+      "name": "test4",
+      "start": 2653140,
+      "requests": 322,
+      "peak": 14,
+      "burst": false
+    },
+    {
+      "name": "test5",
+      "start": 2660340,
+      "requests": 481,
+      "peak": 15,
+      "burst": false
+    },
+    {
+      "name": "test6",
+      "start": 2667540,
+      "requests": 183,
+      "peak": 8,
+      "burst": false
+    },
+    {
+      "name": "test7",
+      "start": 2674740,
+      "requests": 364,
+      "peak": 14,
+      "burst": false
+    }
+  ]
+}

@@ -12,7 +12,7 @@ def compute_slowdown_ratio(samples, isolated):
 
 
 class Adaptive(SchedulingPolicy):
-    """Halve on consecutive high readings for one image. Recover one slot at a time."""
+    """AIMD: halve on consecutive high readings for one image. Recover one slot at a time."""
 
     def __init__(self, cfg, low, high, signal="slowdown"):
         super().__init__(cfg["initial_k"])
@@ -21,6 +21,7 @@ class Adaptive(SchedulingPolicy):
         self.low = low
         self.high = high
         self.signal = signal
+        self.min_history = cfg.get('min_history', 1)
         self.sustain = cfg["sustain"]
         self.history = defaultdict(lambda: deque(maxlen=cfg["window"]))
         self.streak = defaultdict(int)
@@ -36,6 +37,8 @@ class Adaptive(SchedulingPolicy):
             self.history[image].append(duration)
             value = compute_slowdown_ratio(self.history[image], isolated)
 
+        if len(self.history[image]) < self.min_history:
+            return
         self.streak[image] = self.streak[image] + 1 if value > self.high else 0
         if self.streak[image] >= self.sustain:
             self.k = max(1, self.k // 2)

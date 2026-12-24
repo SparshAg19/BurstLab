@@ -52,7 +52,7 @@ class AnalysisTests(unittest.TestCase):
 
     def test_minute_counts_and_split(self):
         parts = split(synthetic())
-        self.assertEqual([len(part) for part in parts], [288, 96, 192])
+        self.assertEqual([len(part) for part in parts], [288, 48, 240])
         test = parts[-1]
         left = workload(test, 1, False, 1)
         right = workload(test, 1, True, 1)

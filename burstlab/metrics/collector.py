@@ -16,6 +16,8 @@ class Collector:
         self.queue = np.full(len(trace), np.nan)
         self.completed = 0
         self.starts = []
+        self.launched = self.lost_races = self.fallback = 0
+        self.warm = self.done.copy()
         self.cpu = self.memory = self.peak = 0
 
     def admit(self, i, now):
@@ -40,8 +42,14 @@ class Collector:
 
     def results(self, elapsed, origin):
         requests = pd.DataFrame(dict(arrival=self.arrival, latency=self.latency,
-                                     queue=self.queue, cold=self.cold, failed=self.failed))
+                                     queue=self.queue, cold=self.cold, failed=self.failed, warm=self.warm))
         starts = pd.DataFrame(self.starts, columns=["time", "duration", "k"])
         starts["time"] += origin
         metrics = aggregate(requests, starts, elapsed, self.cpu, self.memory, self.peak)
+        violations = requests.failed | (requests.latency > self.cfg.get("slo", 1.0))
+        warm = requests.loc[requests.warm & ~requests.failed, "latency"]
+        metrics.update(cold_count=self.launched, speculative_losses=self.lost_races,
+                       default_starts=self.fallback, warm_hits=int(self.warm.sum()),
+                       warm_p95=float(warm.quantile(.95)) if len(warm) else np.nan,
+                       slo_violation_pct=100 * violations.mean())
         return metrics, requests, starts

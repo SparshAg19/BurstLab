@@ -1,0 +1,2 @@
+condition,timing,adaptive_s,fixed_s,throughput_delta_pct,failure_delta_pp,guardrails,winner,windows,seeds,difference_s,lower95_s,upper95_s,relative_pct,nonzero,W,p,rank_biserial,exploratory_pooled_nonzero,exploratory_pooled_W,exploratory_pooled_p,exploratory_pooled_rank_biserial,winner_changes
+normal,original,4.255100553964177,4.738400915988156,-1.692564306462352,-0.9995018101930668,True,cidre,8,10,-0.48330036202397864,-1.1259163824672551,-0.025687009226652707,-10.199651118444674,3,0.0,0.25,-1.0,21,0.0,9.5367431640625e-07,-1.0,False

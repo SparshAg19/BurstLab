@@ -1,0 +1,10 @@
+{
+  "ServerVersion": "29.10.2",
+  "NCPU": 20,
+  "MemTotal": 8172437504,
+  "Architecture": "x86_64",
+  "OSType": "linux",
+  "tag": "python:3.12",
+  "digest": "sha256:6a5147c10864953ec4f0bfb231392018cf6eef451f6226a1355f8009864d4a31",
+  "bytes": 1604191494
+}

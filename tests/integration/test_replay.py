@@ -26,8 +26,8 @@ class ReplayTests(unittest.TestCase):
             compare(data.iloc[:48], data.iloc[48:144], self.cfg, 1, False, out, "all")
             report(out, no_plots=True)
             summary = pd.read_csv(out / "summary.csv", index_col=0)
-            self.assertEqual(summary.shape, (5, 18))
-            self.assertTrue(np.isfinite(summary.values).all())
+            self.assertEqual(summary.shape, (5, 30))
+            self.assertTrue(np.isfinite(summary.drop(columns=['warm_p95_mean', 'warm_p95_sd']).values).all())
             self.assertTrue((summary.p99_mean >= summary.p95_mean).all())
             self.assertTrue((summary.peak_memory_pct_mean <= 100).all())
 

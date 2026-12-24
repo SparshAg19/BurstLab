@@ -79,8 +79,8 @@ def main(ablation=False):
     parser.add_argument("--condition", choices=[*LOADS, "all"], default="bursty")
     parser.add_argument("--timing", choices=["original", "uniform", "both"], default="both")
     parser.add_argument("--baselines", choices=["all", "fixed"], default="all")
-    parser.add_argument("--out", type=Path, default=Path("results/ablation" if ablation
-                                                       else "results/comparison"))
+    parser.add_argument("--out", type=Path, default=Path("results/demo_ablation_v2" if ablation
+                                                       else "results/demo_v2"))
     parser.add_argument("--no-plots", action="store_true")
     parser.add_argument("--report-only", action="store_true")
     args = parser.parse_args()

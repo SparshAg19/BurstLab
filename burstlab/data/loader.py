@@ -14,7 +14,7 @@ def read_table(path, *, cold=False):
     if not files:
         raise ValueError(f"No CSV files under {path}")
     columns = {"requestID", "day", "totalCost_cold_start"} if cold else {
-        "requestID", "day", "time_frontend", "funcName", "runtimeCost",
+        "requestID", "day", "time_frontend", "funcName", "runtimeCost", "userID", "podID", "clusterName",
         "arrival", "image", "runtime",
     }
     return pd.concat(
@@ -35,11 +35,23 @@ def load_trace(requests, starts=None):
     required = ["arrival", "image", "runtime"]
     if "requestID" in data:
         required.append("requestID")
+    if "userID" in data or "podID" in data:
+        if not {"userID","podID"}.issubset(data):
+            raise ValueError("Composite identity requires both userID and podID")
+        # Factorize the composite key once per distinct function to save memory.
+        data["pool"] = data.podID.astype("string").str.rsplit("-", n=1).str[0]
+        keys = ["userID", "image", "pool"]
+        if "clusterName" in data:
+            keys.insert(0, "clusterName")
+        required.extend(keys)
+        data = data.dropna(subset=required)
+        data["image"] = data.groupby(keys, sort=True).ngroup().astype(str)
     data = data.dropna(subset=required)
     data = data[(data.arrival >= 0) & (data.runtime > 0)].copy()
+    data = data[["arrival","image","runtime"] + (["requestID"] if "requestID" in data else [])].copy()
     data["image"] = data.image.astype(str)
     data = data.sort_values("arrival", kind="stable")
-    data = data.drop_duplicates("requestID" if "requestID" in data else required)
+    data = data.drop_duplicates("requestID" if "requestID" in data else ["arrival","image","runtime"])
     if starts:
         cold = read_table(starts, cold=True)
         if "day" in cold:

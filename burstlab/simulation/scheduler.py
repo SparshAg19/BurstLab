@@ -1,5 +1,6 @@
 import heapq
-from itertools import count
+from collections import OrderedDict, defaultdict
+from itertools import count, islice
 
 import numpy as np
 
@@ -54,12 +55,17 @@ def simulate(trace, policy, cfg, seed):
         raise ValueError("Check trace, resource capacity and timeout penalty")
     if any(t <= 0 for t in cfg["isolated"].values()) or min(cfg["slowdown"]) <= 0:
         raise ValueError("Startup times and slowdown factors must be positive")
+    levels = cfg.get("levels", [1, 2, 4, 8])
+    if (len(levels) != len(cfg["slowdown"]) or not len(levels) or levels[0] != 1
+            or not np.all(np.diff(levels) > 0) or not np.isfinite(cfg["slowdown"]).all()):
+        raise ValueError("Supply one finite slowdown per increasing concurrency level from 1")
     policy.k = min(policy.k, capacity)
     schedule, step, clock = event_queue()
     log = Collector(trace, cfg)
     noise = np.random.default_rng(seed).lognormal(0, 0.06, len(trace))
     pool = []
-    waiting = {}
+    waiting = OrderedDict()
+    matches = defaultdict(OrderedDict)
     owners = {}
     reuse = {}
     racing = {}
@@ -91,6 +97,11 @@ def simulate(trace, policy, cfg, seed):
     def execute(i, c):
         waiting.pop(i, None)
         racing.pop(i, None)
+        matches[trace[i][1]].pop(i, None)
+        if not log.cold[i]:
+            log.warm[i] = True
+            if i in owners:
+                log.lost_races += 1
         owners[i] = c
         delay = clock() - log.relative[i]
         idle = max(0, clock() + cfg["idle"] - c.until) if not log.cold[i] else None
@@ -115,6 +126,7 @@ def simulate(trace, policy, cfg, seed):
             return
         waiting.pop(i, None)
         racing.pop(i, None)
+        matches[trace[i][1]].pop(i, None)
         reuse.pop(i, None)
         if i in owners:
             terminate(owners.pop(i))
@@ -122,6 +134,7 @@ def simulate(trace, policy, cfg, seed):
 
     def arrive(i):
         waiting[i] = trace[i][1]
+        matches[trace[i][1]][i] = None
         # A completion at the deadline loses the tie to the timeout.
         schedule(cfg["timeout"], timeout, i)
         if i + 1 < len(trace):
@@ -130,13 +143,20 @@ def simulate(trace, policy, cfg, seed):
     def dispatch():
         busy = active()
         policy.update(clock(), busy + len(waiting), busy, capacity)
-        if busy >= cores or not (waiting or racing):
+        if hasattr(policy, "limit_warm"):
+            cores_limit = min(cores, policy.k)
+        else:
+            cores_limit = cores
+        if busy >= cores_limit or not (waiting or racing):
             return
         idle = [c for c in pool if c.state == "idle"]
         # A speculative start keeps consuming resources if a warm slot wins.
-        candidates = sorted({**waiting, **racing}.items()) if idle else ()
+        # Index warm candidates by function. Only the oldest eligible requests
+        # for each idle image can win a slot during this dispatch.
+        candidates = sorted((i, image) for image in {c.image for c in idle}
+                            for i in islice(matches[image], len(idle)))
         for i, image in candidates:
-            if not idle or busy >= cores:
+            if not idle or busy >= cores_limit:
                 break
             warm = next((c for c in idle if c.image == image), None)
             if warm:
@@ -148,27 +168,49 @@ def simulate(trace, policy, cfg, seed):
         starting = sum(c.state == "starting" for c in pool)
         if busy >= cores or starting >= policy.k:
             return
-        for i, image in list(waiting.items()):
+        # Decide once per waiting image until an admission changes pool state.
+        skipped = set()
+        while waiting:
+            if not skipped:
+                i = next(iter(waiting))
+            else:
+                i = next((j for j,key in waiting.items() if key not in skipped), None)
+                if i is None:
+                    break
+            image = waiting[i]
+            if getattr(policy, "active_limit", False) and busy >= policy.k:
+                break
             if busy >= cores or starting >= policy.k:
                 break
             isolated = cfg["isolated"].get(image, cfg["isolated"]["default"])
             available = any(c.image == image for c in pool)
             choice = policy.decide(image, available, isolated, busy)
             if choice == "wait":
+                skipped.add(image)
                 continue
-            if len(pool) >= slots:
-                if not idle:
+            if len(pool) >= slots and not idle:
+                break
+            if hasattr(policy, "take"):
+                delay = policy.take(clock())
+                if delay > 0:
+                    if policy.wake <= clock():
+                        policy.wake = clock() + delay
+                        schedule(delay, lambda: None)
                     break
+            if len(pool) >= slots:
                 victim = min(idle, key=lambda c: c.until)
                 idle.remove(victim)
                 terminate(victim)
-
             del waiting[i]
+            if choice != "both":
+                del matches[image][i]
             if choice == "both":
                 racing[i] = image
             busy += 1
             starting += 1
-            factor = np.interp(starting, [1, 2, 4, 8], cfg["slowdown"])
+            log.launched += 1
+            log.fallback += int(image not in cfg["isolated"])
+            factor = np.interp(starting, levels, cfg["slowdown"])
             duration = isolated * factor * noise[i]
             c = Container(image)
             pool.append(c)
