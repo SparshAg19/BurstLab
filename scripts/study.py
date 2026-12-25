@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from burstlab.algorithms.adaptive import Adaptive
+from burstlab.algorithms.adaptive import Adaptive, BurstLab
 from burstlab.algorithms.cidre import CIDRE
 from burstlab.algorithms.fixed_limit import FixedLimit
 from burstlab.algorithms.iluvatar import Iluvatar
@@ -42,6 +42,9 @@ def best_index(scores):
 
 def build(name, value, cfg):
     cap = min(cfg["cores"], cfg["memory_mb"] // cfg["container_mb"])
+    if name in ("reuse", "reuse_fixed"):
+        return BurstLab(dict(cfg, initial_k=value, window=5, min_history=5),
+                             1.1, 1.4, "off" if name=="reuse_fixed" else "slowdown")
     if name in ("adaptive", "off", "cpu") or name.startswith("threshold"):
         low, high, width = value
         signal = name if name in ("off","cpu") else "slowdown"
@@ -57,7 +60,7 @@ def build(name, value, cfg):
     return {"cidre": CIDRE, "iluvatar": Iluvatar, "rate": LaunchRate}[name](cap, value)
 
 
-def replay(job):
+def replay(job, *, capture_graphs=False):
     folder, window, cfg, seed, policies, out, scenario, uniform = job
     data = pd.read_csv(folder / (window["name"] + ".csv"), dtype={"image":str},
                        float_precision="round_trip")
@@ -80,7 +83,11 @@ def replay(job):
                              setting=json.dumps(value), n=len(req), peak=second.value_counts().max(),
                              early_p95=req.latency[first].quantile(.95),
                              later_p95=req.latency[~first].quantile(.95), **m))
-            if out and name in ("adaptive","fixed"):
+            if out and (capture_graphs or name in ("adaptive","fixed")):
+                if capture_graphs and name in ("adaptive","reuse"):
+                    prefix = "reuse_" if name == "reuse" else ""
+                    arrays[prefix+"start_time"] = starts.time.to_numpy()
+                    arrays[prefix+"start_k"] = starts.k.to_numpy()
                 arrays[name] = req.latency.to_numpy()
                 arrays["arrival"] = req.arrival.to_numpy()
     if out:

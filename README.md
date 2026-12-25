@@ -10,6 +10,20 @@
   <a href="docs/Reproduction.md">Reproduce the study</a>
 </p>
 
+## Follow-up study
+
+[BurstLab](docs/Reuse-study.md) adds one admission decision to the original AIMD controller. Across 24 new minutes with ten paired seeds each, mean P95 was **1.414 s for BurstLab** and **2.553 s for the CIDRE adaptation**. Fixed K with the same reuse rule achieved 1.413 s. The difference between the two reuse variants was inconclusive.
+
+## Native desktop app
+
+After the [quick start](#quick-start), double-click `Start-BurstLab.cmd` on Windows or run `python desktop.py` using Python with Tk support. Results opens on **BurstLab study**. Choose **Archive** for the original eight-window comparison. Select a bar to inspect paired differences. Use SVG and PNG to save plots.
+
+**Graphs** rebuilds controller histories, latency distributions, trade-offs and Docker curves from saved measurements. SVG and PNG filter the original result folders. Local lists desktop replays. Choose a seed and use the replay slider to inspect the run. Hover for values, click to pin, drag across an interval to zoom, and double-click to reset. Click series names to toggle visibility. SVG and PNG buttons export the current chart with the visible series and zoom.
+
+The five-seed synthetic comparisons and Huawei pilot folders are separate from the final study. Older desktop replays saved only AIMD and fixed latencies. Run them again to capture controller history. New desktop runs save K after startup and the latency of each policy in the per-window NPZ files.
+
+**Run replay** uses frozen validation settings. The follow-up runs eight policies on any of the 24 new minutes. The original archive runs six policies on the earlier eight minutes. Both support individual or all ten seeds. See the [trace preparation instructions](docs/Reproduction.md#prepare-the-trace) and [follow-up reservation step](docs/Reuse-study.md#reproduction). Local outputs go to `results/desktop`. Statistics shows the corresponding study's primary comparison. The walkthrough uses scripted examples.
+
 ## How many containers should start at once?
 
 When traffic spikes, starting more containers can clear the queue faster. But each startup competes for the same CPU and memory. On our Docker host, starting 32 Alpine containers together took **4.47× as long per container** as starting one in isolation, according to the fitted curve.
@@ -20,7 +34,7 @@ When traffic spikes, starting more containers can clear the queue faster. But ea
 | :--- | :--- | :--- | :--- |
 | Huawei 2025 · Region 5 · Day 30 | 3 images · 3,240 launches | 8 one-minute windows · 10 paired seeds | 6 policies · 4 load profiles · 2 arrival patterns |
 
-## What we found
+## Original eight-window results
 
 > **The adaptive limit and the tuned fixed limit had nearly identical P95 latency.**
 > With recorded arrivals, the adaptive policy reduced mean window P95 by 5.12 ms. The 95% paired block-bootstrap interval ranged from −47.52 to +32.14 ms, so the experiment did not establish a latency improvement.
@@ -29,7 +43,7 @@ The table shows the original workload with the Alpine calibration. Each policy r
 
 | Policy | P95 ↓ | P99 ↓ | Successes/s ↑ | Failure rate ↓ |
 | :--- | ---: | ---: | ---: | ---: |
-| **BurstLab AIMD** | **2.842 s** | **4.78 s** | **15.59** | **3.48%** |
+| **Original AIMD** | **2.842 s** | **4.78 s** | **15.59** | **3.48%** |
 | Tuned fixed limit · K = 4 | 2.847 s | 4.79 s | 15.60 | 3.44% |
 | CIDRE | 2.170 s | 3.81 s | 16.06 | 2.54% |
 | Ilúvatar | 2.778 s | 4.49 s | 14.52 | 5.77% |

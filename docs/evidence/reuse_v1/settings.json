@@ -1,0 +1,340 @@
+{
+  "cores": 8,
+  "memory_mb": 2048,
+  "container_mb": 128,
+  "slo": 1.0,
+  "idle": 2,
+  "timeout": 3,
+  "penalty": 5,
+  "isolated": {
+    "default": 1.1049988000304438
+  },
+  "slowdown": [
+    1.0,
+    1.1374058957811402,
+    1.1374058957811402,
+    1.2126171086989497,
+    1.4885886753367716,
+    1.6524121111547765,
+    2.1294275160612175,
+    2.9517542913943418,
+    3.420441678216313,
+    4.469256075075098
+  ],
+  "initial_k": 4,
+  "window": 5,
+  "sustain": 2,
+  "thresholds": [
+    [
+      1.1,
+      1.4
+    ],
+    [
+      1.2,
+      1.8
+    ],
+    [
+      1.4,
+      2.2
+    ]
+  ],
+  "fixed": [
+    1,
+    2,
+    4,
+    6,
+    8
+  ],
+  "seeds": [
+    17,
+    29,
+    41,
+    53,
+    67,
+    79,
+    89,
+    101,
+    113,
+    127
+  ],
+  "block_seconds": 10,
+  "iterations": 10000,
+  "levels": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "grid": {
+    "fixed": [
+      1,
+      2,
+      4,
+      8,
+      7
+    ],
+    "adaptive": [
+      [
+        1.1,
+        1.4,
+        3
+      ],
+      [
+        1.2,
+        1.8,
+        5
+      ],
+      [
+        1.4,
+        2.2,
+        5
+      ],
+      [
+        1.1,
+        1.4,
+        5
+      ],
+      [
+        1.2,
+        1.8,
+        3
+      ]
+    ],
+    "cidre": [
+      1,
+      0.5,
+      2,
+      0.25,
+      4
+    ],
+    "iluvatar": [
+      0.85,
+      0.7,
+      0.95,
+      0.6,
+      0.8
+    ],
+    "kpa": [
+      1,
+      0.8,
+      0.6,
+      0.9,
+      0.7
+    ],
+    "rate": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "reuse": [
+      1,
+      2,
+      4,
+      8,
+      7
+    ],
+    "reuse_fixed": [
+      1,
+      2,
+      4,
+      8,
+      7
+    ]
+  },
+  "selected": {
+    "adaptive": [
+      [
+        1.1,
+        1.4,
+        5
+      ]
+    ],
+    "cidre": [
+      4
+    ],
+    "fixed": [
+      4
+    ],
+    "iluvatar": [
+      0.85
+    ],
+    "kpa": [
+      0.6
+    ],
+    "rate": [
+      16
+    ],
+    "reuse": [
+      8
+    ],
+    "reuse_fixed": [
+      8
+    ]
+  },
+  "calibration": "results\\final\\image1\\calibration.json",
+  "engine": "simpy",
+  "simpy_version": "4.1.1",
+  "flat": false,
+  "frozen": true,
+  "reuse_threshold": 32,
+  "reuse_aimd": [
+    1.1,
+    1.4,
+    5
+  ],
+  "primary": "reuse vs cidre",
+  "test_windows": [
+    {
+      "name": "test00",
+      "start": 2619360,
+      "requests": 4604,
+      "peak": 160
+    },
+    {
+      "name": "test01",
+      "start": 2621580,
+      "requests": 3231,
+      "peak": 143
+    },
+    {
+      "name": "test02",
+      "start": 2624160,
+      "requests": 2706,
+      "peak": 111
+    },
+    {
+      "name": "test03",
+      "start": 2626560,
+      "requests": 979,
+      "peak": 62
+    },
+    {
+      "name": "test04",
+      "start": 2628780,
+      "requests": 1263,
+      "peak": 48
+    },
+    {
+      "name": "test05",
+      "start": 2631360,
+      "requests": 2454,
+      "peak": 79
+    },
+    {
+      "name": "test06",
+      "start": 2633760,
+      "requests": 2231,
+      "peak": 79
+    },
+    {
+      "name": "test07",
+      "start": 2635980,
+      "requests": 1490,
+      "peak": 64
+    },
+    {
+      "name": "test08",
+      "start": 2638560,
+      "requests": 1079,
+      "peak": 58
+    },
+    {
+      "name": "test09",
+      "start": 2640960,
+      "requests": 1452,
+      "peak": 66
+    },
+    {
+      "name": "test10",
+      "start": 2643180,
+      "requests": 264,
+      "peak": 20
+    },
+    {
+      "name": "test11",
+      "start": 2648340,
+      "requests": 851,
+      "peak": 45
+    },
+    {
+      "name": "test12",
+      "start": 2650740,
+      "requests": 714,
+      "peak": 43
+    },
+    {
+      "name": "test13",
+      "start": 2652960,
+      "requests": 355,
+      "peak": 47
+    },
+    {
+      "name": "test14",
+      "start": 2655540,
+      "requests": 207,
+      "peak": 9
+    },
+    {
+      "name": "test15",
+      "start": 2657940,
+      "requests": 204,
+      "peak": 10
+    },
+    {
+      "name": "test16",
+      "start": 2660160,
+      "requests": 777,
+      "peak": 29
+    },
+    {
+      "name": "test17",
+      "start": 2662740,
+      "requests": 195,
+      "peak": 9
+    },
+    {
+      "name": "test18",
+      "start": 2665140,
+      "requests": 194,
+      "peak": 7
+    },
+    {
+      "name": "test19",
+      "start": 2667360,
+      "requests": 216,
+      "peak": 17
+    },
+    {
+      "name": "test20",
+      "start": 2669940,
+      "requests": 304,
+      "peak": 19
+    },
+    {
+      "name": "test21",
+      "start": 2672340,
+      "requests": 584,
+      "peak": 23
+    },
+    {
+      "name": "test22",
+      "start": 2674560,
+      "requests": 656,
+      "peak": 63
+    },
+    {
+      "name": "test23",
+      "start": 2677140,
+      "requests": 1146,
+      "peak": 50
+    }
+  ]
+}

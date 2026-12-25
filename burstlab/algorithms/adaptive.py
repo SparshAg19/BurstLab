@@ -45,3 +45,10 @@ class Adaptive(SchedulingPolicy):
             self.streak[image] = 0
         elif value < self.low and pending:
             self.k = min(capacity, self.k + 1)
+
+
+class BurstLab(Adaptive):
+    def decide_backlog(self, matching, replicas):
+        if not replicas:
+            return "new"
+        return "both" if matching > 32 * replicas else "wait"

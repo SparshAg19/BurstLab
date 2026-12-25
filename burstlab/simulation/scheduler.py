@@ -184,7 +184,9 @@ def simulate(trace, policy, cfg, seed):
                 break
             isolated = cfg["isolated"].get(image, cfg["isolated"]["default"])
             available = any(c.image == image for c in pool)
-            choice = policy.decide(image, available, isolated, busy)
+            choice = (policy.decide_backlog(len(matches[image]), sum(c.image == image for c in pool))
+                      if hasattr(policy, "decide_backlog")
+                      else policy.decide(image, available, isolated, busy))
             if choice == "wait":
                 skipped.add(image)
                 continue
